@@ -32,7 +32,8 @@ export class TUtils {
     //     locale = slocal.replace(/^"(.*)"$/, "$1");
     //   }
     // }
-    var locale = "zh-CN";
+    var locale = localStorage.getItem(TUtils.LOCALE_ID)
+    console.log("The current language active is: " + locale);
     var url = "./agl/get_translation";
     var request = new XMLHttpRequest();
     request.open("post", url, false);
@@ -417,12 +418,20 @@ const ext = {
         id: "swlocale-button",
         textContent: TUtils.T.Menu["Switch Locale"] || "Switch Locale",
         onclick: () => {
-          var localeLast = localStorage.getItem(TUtils.LOCALE_ID_LAST) || "en-US";
+          // var localeLast = localStorage.getItem(TUtils.LOCALE_ID_LAST) || "en-US";
+          // var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
+          // if (locale != "en-US" && localeLast != "en-US") localeLast = "en-US";
+          // if (locale != localeLast) {
+          //   app.ui.settings.setSettingValue(TUtils.LOCALE_ID, localeLast);
+          // }
           var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
-          if (locale != "en-US" && localeLast != "en-US") localeLast = "en-US";
-          if (locale != localeLast) {
-            app.ui.settings.setSettingValue(TUtils.LOCALE_ID, localeLast);
+          if (locale == "zh-CN") {
+            locale = "en-US"
+          } else {
+            locale = "zh-CN"
           }
+          console.log("The current language setting is: " + locale);
+          app.ui.settings.setSettingValue(TUtils.LOCALE_ID, locale);
         },
       })
     );
