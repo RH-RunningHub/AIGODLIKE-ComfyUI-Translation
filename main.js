@@ -407,7 +407,8 @@ const ext = {
   async setup(app) {
     TUtils.applyNodeTypeTranslation(app);
     TUtils.applyContextMenuTranslation(app);
-    TUtils.applyMenuTranslation(app);
+    // TODO: close menu add.
+    // TUtils.applyMenuTranslation(app);
     TUtils.addRegisterNodeDefCB(app);
     TUtils.addSettingsMenuOptions(app);
     // 构造设置面板
