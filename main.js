@@ -33,7 +33,7 @@ export class TUtils {
     //   }
     // }
     var locale = localStorage.getItem(TUtils.LOCALE_ID)
-    console.log("The current language active is: " + locale);
+    //console.log("The current language active is: " + locale);
     var url = "./agl/get_translation";
     var request = new XMLHttpRequest();
     request.open("post", url, false);
