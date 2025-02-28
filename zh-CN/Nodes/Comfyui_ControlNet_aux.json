@@ -1,6 +1,4 @@
 {
-
-
     "AnimeFace_SemSegPreprocessor": {
         "title": "AnimeFace分割预处理器",
         "inputs": {
@@ -64,6 +62,23 @@
         }
     },
 
+    "AnyLineArtPreprocessor_aux": {
+        "title": "AnyLine预处理器",
+        "inputs": {
+            "image": "图像"
+        },
+        "widgets": {
+            "merge_with_lineart": "融合LineArt",
+            "resolution": "分辨率",
+            "lineart_lower_bound": "LineArt低阈值",
+            "lineart_upper_bound": "LineArt高阈值",
+            "object_min_size": "物体最小尺寸",
+            "object_connectivity": "物体连通"
+        },
+        "outputs": {
+            "image": "图像"
+        }
+    },
     "BinaryPreprocessor": {
         "title": "Binary二值化预处理器",
         "inputs": {
@@ -470,7 +485,20 @@
     },
 
     "DepthAnythingPreprocessor": {
-        "title": "DA深度预处理器",
+        "title": "DepthAnything深度预处理器",
+        "inputs": {
+            "image": "图像"
+        },
+        "widgets": {
+            "ckpt_name": "模型名称",
+            "resolution": "分辨率"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        }
+    },
+    "DepthAnythingV2Preprocessor": {
+        "title": "DepthAnythingV2深度预处理器",
         "inputs": {
             "image": "图像"
         },
@@ -483,7 +511,7 @@
         }
     },
     "Zoe_DepthAnythingPreprocessor": {
-        "title": "Zoe DA深度预处理器",
+        "title": "Zoe DepthAnything深度预处理器",
         "inputs": {
             "image": "图像"
         },
@@ -562,6 +590,36 @@
         "outputs": {
             "IMAGE": "图像",
             "INPAINTING_MASK": "内补遮罩"
+        }
+    },
+    "Metric3D-DepthMapPreprocessor": {
+        "title": "Metric3D深度预处理器",
+        "inputs": {
+            "image": "图像"
+        },
+        "widgets": {
+            "backbone": "框架",
+            "fx": "fx",
+            "fy": "fy",
+            "resolution": "分辨率"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        }
+    },
+    "Metric3D-NormalMapPreprocessor": {
+        "title": "Metric3D法向预处理器",
+        "inputs": {
+            "image": "图像"
+        },
+        "widgets": {
+            "backbone": "框架",
+            "fx": "fx",
+            "fy": "fy",
+            "resolution": "分辨率"
+        },
+        "outputs": {
+            "IMAGE": "图像"
         }
     },
     "MiDaS-NormalMapPreprocessor": {
@@ -674,6 +732,51 @@
             "IMAGE": "图像"
         }
     },
+    "UpperBodyTrackingFromPoseKps": {
+        "title": "上半身追踪姿态关键点",
+        "inputs": {
+            "pose_kps": "姿态关键点"
+        },
+        "widgets": {
+            "id_include": "包括ID",
+            "Head_width_height": "头宽高",
+            "Neck_width_height": "脖宽高",
+            "Shoulder_width_height": "肩宽高",
+            "Torso_width_height": "腰宽高",
+            "RArm_width_height": "右臂宽高",
+            "RForearm_width_height": "右小臂宽高",
+            "LArm_width_height": "左臂宽高",
+            "LForearm_width_height": "左小臂宽高"
+        },
+        "outputs": {
+            "tracking": "tracking",
+            "prompt": "提示词"
+        }
+    },
+    "RenderPeopleKps": {
+        "title": "渲染姿态关键点（人类）",
+        "inputs": {
+            "kps": "姿态关键点"
+        },
+        "widgets": {
+            "render_body": "渲染身体",
+            "render_hand": "渲染手部",
+            "render_face": "渲染面部"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        }
+    },
+    "RenderAnimalKps": {
+        "title": "渲染姿态关键点（动物）",
+        "inputs": {
+            "kps": "姿态关键点"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        }
+    },
+
 
     "Unimatch_OptFlowPreprocessor": {
         "title": "Unimatch光流预处理器",
@@ -833,6 +936,30 @@
                 "Just Resize": "仅拉伸",
                 "Crop and Resize": "裁剪并拉伸",
                 "Resize and Fill": "拉伸并填充"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        }
+    },
+    "ExecuteAllControlNetPreprocessors": {
+        "title": "执行全部预处理器",
+        "inputs": {
+            "image": "图像"
+        },
+        "widgets": {
+            "resolution": "分辨率"
+        },
+        "outputs": {
+            "IMAGE": "图像"
+        }
+    },
+    "ControlNetAuxSimpleAddText": {
+        "title": "简易添加文本",
+        "inputs": {
+            "image": "图像"
+        },
+        "widgets": {
+            "text": "文本"
         },
         "outputs": {
             "IMAGE": "图像"

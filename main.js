@@ -24,16 +24,14 @@ export class TUtils {
   }
 
   static syncTranslation(OnFinished = () => {}) {
-    // var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
-    // if (localStorage.getItem(TUtils.LOCALE_ID) === null) {
-    //   // 有可能菜单设置了zh-CN但 loacalStorage为空, 这时不会刷新
-    //   let slocal = localStorage.getItem(`Comfy.Settings.${TUtils.LOCALE_ID}`);
-    //   if (slocal) {
-    //     locale = slocal.replace(/^"(.*)"$/, "$1");
-    //   }
-    // }
-    var locale = localStorage.getItem(TUtils.LOCALE_ID)
-    //console.log("The current language active is: " + locale);
+    var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
+    if (localStorage.getItem(TUtils.LOCALE_ID) === null) {
+      // 有可能菜单设置了zh-CN但 loacalStorage为空, 这时不会刷新
+      let slocal = localStorage.getItem(`Comfy.Settings.${TUtils.LOCALE_ID}`);
+      if (slocal) {
+        locale = slocal.replace(/^"(.*)"$/, "$1");
+      }
+    }
     var url = "./agl/get_translation";
     var request = new XMLHttpRequest();
     request.open("post", url, false);
@@ -94,6 +92,39 @@ export class TUtils {
     }
   }
 
+  /**
+   * Translate node def's display name in place.
+   * @param {ComfyNodeDef} nodeDef
+   * Ref: https://github.com/Comfy-Org/ComfyUI_frontend/blob/adcef7d2f4124f03bd1a6a86d6c781bdc5bdf3a6/src/types/apiTypes.ts#L360
+   */
+  static applyVueNodeDisplayNameTranslation(nodeDef) {
+    const nodesT = TUtils.T.Nodes;
+    const class_type = nodeDef.name;
+    if (nodesT.hasOwnProperty(class_type)) {
+      nodeDef.display_name = nodesT[class_type]["title"] || nodeDef.display_name;
+    }
+  }
+
+  static applyVueNodeTranslation(nodeDef) {
+    const catsT = TUtils.T.NodeCategory;
+    const nodesT = TUtils.T.Nodes;
+    const nodeT = TUtils.T.Nodes[nodeDef.name];
+    // category
+    if (!nodeDef.category) return;
+    const catArr = nodeDef.category.split("/");
+    nodeDef.category = catArr.map((cat) => catsT?.[cat] || cat).join("/");
+    if (!nodeT) return;
+    return;
+    for (let itype in nodeDef.input) {
+      if (itype === "hidden") continue;
+      for (let socketname in nodeDef.input[itype]) {
+        let inp = nodeDef.input[itype][socketname];
+        if (inp[1] === undefined) continue;
+        inp.name = nodeT["inputs"]?.[socketname] || nodeT["widgets"]?.[socketname] || undefined;
+      }
+    }
+  }
+
   static applyNodeTypeTranslation(app) {
     for (let nodeName in LiteGraph.registered_node_types) {
       this.applyNodeTypeTranslationEx(nodeName);
@@ -106,7 +137,7 @@ export class TUtils {
     let class_type = node.constructor.comfyClass ? node.constructor.comfyClass : node.constructor.type;
     if (!nodesT.hasOwnProperty(class_type)) {
       for (let key of keys) {
-        if (!node.hasOwnProperty(key)) continue;
+        if (!node.hasOwnProperty(key) || !Array.isArray(node[key])) continue;
         node[key].forEach((item) => {
           if (item?.hasOwnProperty("name")) item.label = item.name;
         });
@@ -147,7 +178,7 @@ export class TUtils {
       // console.log(slot);
       let t = TUtils.T.Nodes[this.comfyClass];
       if (t["widgets"] && slot.name in t["widgets"]) {
-        slot.label = t["widgets"][slot.name];
+        slot.localized_name = t["widgets"][slot.name];
       }
       if (onInputAdded) return res;
     };
@@ -157,6 +188,27 @@ export class TUtils {
     let nodesT = this.T.Nodes;
     var t = nodesT[nodeType.comfyClass];
     nodeData.description = t?.["description"] || nodeData.description;
+
+    var nodeT = nodesT[nodeType.comfyClass] || {};
+    // 输入和widget提示
+    var nodeInputT = nodeT["inputs"] || {};
+    var nodeWidgetT = nodeT["widgets"] || {};
+    for (let itype in nodeData.input) {
+      for (let socketname in nodeData.input[itype]) {
+        let inp = nodeData.input[itype][socketname];
+        if (inp[1] === undefined || !inp[1].tooltip) continue;
+        var tooltip = inp[1].tooltip;
+        var tooltipT = nodeInputT[tooltip] || nodeWidgetT[tooltip] || tooltip;
+        inp[1].tooltip = tooltipT;
+      }
+    }
+    // 输出提示
+    var nodeOutputT = nodeT["outputs"] || {};
+    for (var i = 0; i < (nodeData.output_tooltips || []).length; i++) {
+      var tooltip = nodeData.output_tooltips[i];
+      var tooltipT = nodeOutputT[tooltip] || tooltip;
+      nodeData.output_tooltips[i] = tooltipT;
+    }
   }
 
   static applyMenuTranslation(app) {
@@ -287,7 +339,44 @@ export class TUtils {
       return res;
     };
   }
-
+  static addPanelButtons(app) {
+    app.ui.menuContainer.appendChild(
+      $el("button.agl-swlocale-btn", {
+        id: "swlocale-button",
+        textContent: TUtils.T.Menu["Switch Locale"] || "Switch Locale",
+        onclick: () => {
+          var localeLast = localStorage.getItem(TUtils.LOCALE_ID_LAST) || "en-US";
+          var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
+          if (locale != "en-US" && localeLast != "en-US") localeLast = "en-US";
+          if (locale != localeLast) {
+            app.ui.settings.setSettingValue(TUtils.LOCALE_ID, localeLast);
+          }
+        },
+      })
+    );
+    if(window.__COMFYUI_FRONTEND_VERSION__ > "1.2")
+    {
+      var ComfyButtonGroup = window.comfyAPI.buttonGroup.ComfyButtonGroup;
+      var ComfyButton = window.comfyAPI.button.ComfyButton;
+      var btn = new ComfyButton({
+        icon: "translate",
+        action: () => {
+          var localeLast = localStorage.getItem(TUtils.LOCALE_ID_LAST) || "en-US";
+          var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
+          if (locale != "en-US" && localeLast != "en-US") localeLast = "en-US";
+          if (locale != localeLast) {
+            app.ui.settings.setSettingValue(TUtils.LOCALE_ID, localeLast);
+          }
+        },
+        tooltip: TUtils.T.Menu["Switch Locale"] || "Switch Locale",
+        content: "",
+        classList: "swlocale-button comfyui-button primary"
+      });
+      btn.iconElement.style.width = "1.2rem";
+      var group = new ComfyButtonGroup(btn.element);
+      app.menu?.settingsGroup.element.before(group.element);
+    }
+  }
   static addSettingsMenuOptions(app) {
     let id = this.LOCALE_ID;
     app.ui.settings.addSetting({
@@ -358,84 +447,17 @@ const ext = {
     // Any initial setup to run as soon as the page loads
     TUtils.enhandeDrawNodeWidgets();
     TUtils.syncTranslation();
-    return;
-
-    var f = app.graphToPrompt;
-    app.graphToPrompt = async function () {
-      var res = await f.apply(this, arguments);
-      if (res.hasOwnProperty("workflow")) {
-        for (let node of res.workflow.nodes) {
-          if (node.inputs == undefined) continue;
-          if (!(node.type in TRANSLATIONS && TRANSLATIONS[node.type].hasOwnProperty("inputs"))) continue;
-          for (let input of node.inputs) {
-            var t_inputs = TRANSLATIONS[node.type]["inputs"];
-            for (let name in t_inputs) {
-              if (input.name == t_inputs[name]) {
-                input.name = name;
-              }
-            }
-          }
-        }
-      }
-      if (res.hasOwnProperty("output")) {
-        for (let oname in res.output) {
-          let o = res.output[oname];
-          if (o.inputs == undefined) continue;
-          if (!(o.class_type in TRANSLATIONS && TRANSLATIONS[o.class_type].hasOwnProperty("widgets"))) continue;
-
-          var t_inputs = TRANSLATIONS[o.class_type]["widgets"];
-          var rm_keys = [];
-          for (let iname in o.inputs) {
-            for (let name in t_inputs) {
-              if (iname == name)
-                // 没有翻译的不管
-                continue;
-              if (iname == t_inputs[name]) {
-                o.inputs[name] = o.inputs[iname];
-                rm_keys.push(iname);
-              }
-            }
-          }
-          for (let rm_key of rm_keys) {
-            delete o.inputs[rm_key];
-          }
-        }
-      }
-      return res;
-    };
   },
   async setup(app) {
     TUtils.applyNodeTypeTranslation(app);
     TUtils.applyContextMenuTranslation(app);
-    // TODO: close menu add.
-    // TUtils.applyMenuTranslation(app);
+    TUtils.applyMenuTranslation(app);
     TUtils.addRegisterNodeDefCB(app);
     TUtils.addSettingsMenuOptions(app);
     // 构造设置面板
     // this.settings = new AGLSettingsDialog();
     // 添加按钮
-    app.ui.menuContainer.appendChild(
-      $el("button.agl-swlocale-btn", {
-        id: "swlocale-button",
-        textContent: TUtils.T.Menu["Switch Locale"] || "Switch Locale",
-        onclick: () => {
-          // var localeLast = localStorage.getItem(TUtils.LOCALE_ID_LAST) || "en-US";
-          // var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
-          // if (locale != "en-US" && localeLast != "en-US") localeLast = "en-US";
-          // if (locale != localeLast) {
-          //   app.ui.settings.setSettingValue(TUtils.LOCALE_ID, localeLast);
-          // }
-          var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
-          if (locale == "zh-CN") {
-            locale = "en-US"
-          } else {
-            locale = "zh-CN"
-          }
-          console.log("The current language setting is: " + locale);
-          app.ui.settings.setSettingValue(TUtils.LOCALE_ID, locale);
-        },
-      })
-    );
+    TUtils.addPanelButtons(app);
   },
   async addCustomNodeDefs(defs, app) {
     // Add custom node definitions
@@ -455,6 +477,10 @@ const ext = {
     // This fires for every node definition so only log once
     // applyNodeTranslationDef(nodeType, nodeData);
     // delete ext.beforeRegisterNodeDef;
+  },
+  beforeRegisterVueAppNodeDefs(nodeDefs) {
+    nodeDefs.forEach(TUtils.applyVueNodeDisplayNameTranslation);
+    nodeDefs.forEach(TUtils.applyVueNodeTranslation);
   },
   async registerCustomNodes(app) {
     // Register any custom node implementations here allowing for more flexability than a custom node def
