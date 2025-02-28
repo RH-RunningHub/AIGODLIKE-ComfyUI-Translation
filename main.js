@@ -196,7 +196,7 @@ export class TUtils {
     for (let itype in nodeData.input) {
       for (let socketname in nodeData.input[itype]) {
         let inp = nodeData.input[itype][socketname];
-        if (inp[1] === undefined || !inp[1].tooltip) continue;
+        if (inp[1] === undefined || !inp[1]?.tooltip) continue;
         var tooltip = inp[1].tooltip;
         var tooltipT = nodeInputT[tooltip] || nodeWidgetT[tooltip] || tooltip;
         inp[1].tooltip = tooltipT;
