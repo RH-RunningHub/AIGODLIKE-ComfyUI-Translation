@@ -345,12 +345,22 @@ export class TUtils {
         id: "swlocale-button",
         textContent: TUtils.T.Menu["Switch Locale"] || "Switch Locale",
         onclick: () => {
-          var localeLast = localStorage.getItem(TUtils.LOCALE_ID_LAST) || "en-US";
+          /* RH代码 开始 */
+          // var localeLast = localStorage.getItem(TUtils.LOCALE_ID_LAST) || "en-US";
+          // var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
+          // if (locale != "en-US" && localeLast != "en-US") localeLast = "en-US";
+          // if (locale != localeLast) {
+          //   app.ui.settings.setSettingValue(TUtils.LOCALE_ID, localeLast);
+          // }
           var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
-          if (locale != "en-US" && localeLast != "en-US") localeLast = "en-US";
-          if (locale != localeLast) {
-            app.ui.settings.setSettingValue(TUtils.LOCALE_ID, localeLast);
+          if (locale == "zh-CN") {
+            locale = "en-US"
+          } else {
+            locale = "zh-CN"
           }
+          console.log("The current language setting is: " + locale);
+          app.ui.settings.setSettingValue(TUtils.LOCALE_ID, locale);
+          /* RH代码 结束 */
         },
       })
     );
