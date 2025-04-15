@@ -22,7 +22,6 @@ VERSION = "0.0.1"
 ADDON_NAME = "AIGODLIKE-COMFYUI-TRANSLATION"
 COMFY_PATH = Path(folder_paths.__file__).parent
 CUR_PATH = Path(__file__).parent
-from cachetools.func import ttl_cache
 
 def try_get_json(path: Path):
     for coding in ["utf-8", "gbk"]:
@@ -89,8 +88,12 @@ def compile_translation(locale):
     # translations_path.write_text(json_data, encoding="utf-8")
     return json_data
 
+# RH ---start---
+#@lru_cache
+from cachetools import TTLCache, cached
 
-@lru_cache
+@cached(TTLCache(maxsize=100, ttl=86400*30))
+# RH ---end---
 def compress_json(data, method="gzip"):
     if method == "gzip":
         import gzip
@@ -98,12 +101,14 @@ def compress_json(data, method="gzip"):
     else:
         return data
 
-
-@server.PromptServer.instance.routes.post("/agl/get_translation")
-@ttl_cache(maxsize=8, ttl=86400*30)
+# RH ---start---
+@server.PromptServer.instance.routes.get("/agl/get_translation")
 async def get_translation(request: web.Request):
-    post = await request.post()
-    locale = post.get("locale", "en_US")
+    #post = await request.post()
+    #locale = post.get("locale", "en_US")
+
+    locale = request.rel_url.query.get("locale", "en_US")
+    # RH ---end---
     accept_encoding = request.headers.get("Accept-Encoding", "")
     json_data = "{}"
     headers = {}

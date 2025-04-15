@@ -22,8 +22,42 @@ export class TUtils {
       location.reload();
     }, 500);
   }
+  /* RH代码 开始 */
+  // static syncTranslation(OnFinished = () => {}) {
+  //   var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
+  //   if (localStorage.getItem(TUtils.LOCALE_ID) === null) {
+  //     // 有可能菜单设置了zh-CN但 loacalStorage为空, 这时不会刷新
+  //     let slocal = localStorage.getItem(`Comfy.Settings.${TUtils.LOCALE_ID}`);
+  //     if (slocal) {
+  //       locale = slocal.replace(/^"(.*)"$/, "$1");
+  //     }
+  //   }
+  //   var url = "./agl/get_translation";
+  //   var request = new XMLHttpRequest();
+  //   request.open("post", url, false);
+  //   request.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+  //   request.onload = function () {
+  //     /* XHR对象获取到返回信息后执行 */
+  //     if (request.status != 200) return;
+  //     var resp = JSON.parse(request.responseText);
+  //     for (var key in TUtils.T) {
+  //       if (key in resp) TUtils.T[key] = resp[key];
+  //       else TUtils.T[key] = {};
+  //     }
+  //     TUtils.T.Locales = LOCALES;
+  //     // 合并NodeCategory 到 Menu
+  //     TUtils.Menu = Object.assign(TUtils.T.Menu, TUtils.T.NodeCategory);
+  //     // 提取 Node 中 key 到 Menu
+  //     for (let key in TUtils.T.Nodes) {
+  //       let node = TUtils.T.Nodes[key];
+  //       TUtils.Menu[key] = node["title"] || key;
+  //     }
+  //     OnFinished();
+  //   };
+  //   request.send(`locale=${locale}`);
+  // }
 
-  static syncTranslation(OnFinished = () => {}) {
+    static syncTranslation(OnFinished = () => {}) {
     var locale = localStorage.getItem(TUtils.LOCALE_ID) || "en-US";
     if (localStorage.getItem(TUtils.LOCALE_ID) === null) {
       // 有可能菜单设置了zh-CN但 loacalStorage为空, 这时不会刷新
@@ -32,12 +66,15 @@ export class TUtils {
         locale = slocal.replace(/^"(.*)"$/, "$1");
       }
     }
-    var url = "./agl/get_translation";
+
+    // 构建带参数的 GET URL
+    var url = `./agl/get_translation?locale=${encodeURIComponent(locale)}`;
     var request = new XMLHttpRequest();
-    request.open("post", url, false);
-    request.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+
+    // 改为 GET 请求
+    request.open("GET", url, false);
+
     request.onload = function () {
-      /* XHR对象获取到返回信息后执行 */
       if (request.status != 200) return;
       var resp = JSON.parse(request.responseText);
       for (var key in TUtils.T) {
@@ -54,8 +91,14 @@ export class TUtils {
       }
       OnFinished();
     };
-    request.send(`locale=${locale}`);
+
+    // GET 请求不需要设置 Content-Type header
+    // 直接发送请求，不需要传递参数
+    request.send();
   }
+  /* RH代码 结束 */
+
+
   static enhandeDrawNodeWidgets() {
     let theme = localStorage.getItem("Comfy.Settings.Comfy.ColorPalette") || "";
     theme = theme.replace(/^"(.*)"$/, "$1");
