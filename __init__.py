@@ -88,12 +88,8 @@ def compile_translation(locale):
     # translations_path.write_text(json_data, encoding="utf-8")
     return json_data
 
-# RH ---start---
-#@lru_cache
-from cachetools import TTLCache, cached
 
-@cached(TTLCache(maxsize=100, ttl=86400*30))
-# RH ---end---
+@lru_cache
 def compress_json(data, method="gzip"):
     if method == "gzip":
         import gzip
@@ -101,14 +97,13 @@ def compress_json(data, method="gzip"):
     else:
         return data
 
-# RH ---start---
+# RH --start--
 @server.PromptServer.instance.routes.get("/agl/get_translation")
 async def get_translation(request: web.Request):
     #post = await request.post()
     #locale = post.get("locale", "en_US")
 
     locale = request.rel_url.query.get("locale", "en_US")
-    # RH ---end---
     accept_encoding = request.headers.get("Accept-Encoding", "")
     json_data = "{}"
     headers = {}
@@ -119,6 +114,12 @@ async def get_translation(request: web.Request):
             headers["Content-Encoding"] = "gzip"
             # 指定 charset 为 utf-8
             # headers["Content-Type"] = "application/json; charset=utf-8"
+        headers['Cache-Control'] = 'public, max-age=86400*30'
+        from datetime import datetime, timedelta
+        expires = datetime.utcnow() + timedelta(days=30)
+        expires_str = expires.strftime('%a, %d %b %Y %H:%M:%S GMT')
+        headers['Expires'] = expires_str
+    # RH --end--
     except Exception as e:
         sys.stderr.write(f"[agl/get_translation error]: {e}\n")
         sys.stderr.flush()
