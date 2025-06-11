@@ -496,6 +496,11 @@ export class TUtils {
 
 const ext = {
   name: "AIGODLIKE.Translation",
+   // RH change --start--
+    rh:{
+        type:'all'
+    },
+    // RH change --end--
   async init(app) {
     // Any initial setup to run as soon as the page loads
     TUtils.enhandeDrawNodeWidgets();
