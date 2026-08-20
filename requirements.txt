@@ -1,0 +1,1 @@
+# No extra Python packages. This plugin runs on a standard ComfyUI environment.

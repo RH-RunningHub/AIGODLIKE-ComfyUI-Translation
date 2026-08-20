@@ -1,0 +1,11 @@
+AIGODLIKE-ComfyUI-Translation
+Copyright 2023-2026 AIGODLIKE and contributors
+Copyright 2026 RunningHub
+
+This RunningHub distribution is based on AIGODLIKE-ComfyUI-Translation:
+https://github.com/AIGODLIKE/AIGODLIKE-COMFYUI-TRANSLATION
+
+The original repository did not publish a LICENSE file. This distribution
+adds an Apache License 2.0 for the RunningHub packaging and documentation.
+Upstream translation JSON and frontend scripts remain attributable to
+AIGODLIKE and the listed community translators.
